@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANPR - Automatic Number Plate Recognition</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .upload-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--secondary-color);
+            border-radius: 8px;
+            padding: 3rem 2rem;
+            margin: 1.5rem 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        .upload-area.dragover {
+            background-color: rgba(52, 152, 219, 0.1);
+            border-color: var(--primary-color);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .upload-text {
+            margin-bottom: 1rem;
+        }
+        
+        .btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        .btn-accent {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-accent:hover {
+            background-color: #c0392b;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .results-section {
+            display: none;
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+        
+        .results-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--primary-color);
+        }
+        
+        .plate-result {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 5px solid var(--accent-color);
+        }
+        
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .image-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .image-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .image-card .card-title {
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .processing {
+            display: none;
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--secondary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .error {
+            color: var(--accent-color);
+            text-align: center;
+            padding: 1rem;
+            background-color: #ffecec;
+            border-radius: 5px;
+            margin: 1rem 0;
+            display: none;
+        }
+        
+        .action-buttons {
+            text-align: center;
+            margin-top: 2rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background-color: var(--primary-color);
+            color: white;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .image-gallery {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">ANPR</div>
+        <div class="tagline">Automatic Number Plate Recognition System</div>
+    </header>
+    
+    <div class="container">
+        <section class="upload-section">
+            <h2>Unggah Gambar Kendaraan</h2>
+            <p>Unggah gambar yang berisi kendaraan dengan plat nomor yang terlihat jelas</p>
+            
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">Seret dan lepas gambar di sini atau klik untuk memilih</div>
+                <button class="btn" id="browseBtn">Pilih File</button>
+                <input type="file" id="fileInput" class="file-input" accept="image/*">
+            </div>
+            
+            <div class="error" id="errorMessage"></div>
+            
+            <div class="processing" id="processing">
+                <div class="spinner"></div>
+                <p>Sedang memproses gambar...</p>
+            </div>
+        </section>
+        
+        <section class="results-section" id="resultsSection">
+            <h2 class="results-title">Hasil Deteksi Plat Nomor</h2>
+            
+            <div class="plate-result" id="plateResult">
+                Plat nomor akan muncul di sini
+            </div>
+            
+            <h3>Proses Deteksi</h3>
+            <div class="image-gallery" id="imageGallery">
+                <!-- Gambar proses akan ditambahkan di sini oleh JavaScript -->
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-accent" id="tryAgainBtn">Coba Gambar Lain</button>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <p>ANPR System &copy; 2023 - Deteksi Plat Nomor Otomatis</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const browseBtn = document.getElementById('browseBtn');
+            const processing = document.getElementById('processing');
+            const resultsSection = document.getElementById('resultsSection');
+            const plateResult = document.getElementById('plateResult');
+            const imageGallery = document.getElementById('imageGallery');
+            const errorMessage = document.getElementById('errorMessage');
+            const tryAgainBtn = document.getElementById('tryAgainBtn');
+            
+            // Event listeners untuk upload area
+            browseBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            tryAgainBtn.addEventListener('click', function() {
+                resultsSection.style.display = 'none';
+                fileInput.value = '';
+            });
+            
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    processImage();
+                }
+            });
+            
+            fileInput.addEventListener('change', processImage);
+            
+            // Fungsi untuk memproses gambar
+            function processImage() {
+                if (!fileInput.files.length) return;
+                
+                const file = fileInput.files[0];
+                
+                // Validasi tipe file
+                if (!file.type.match('image.*')) {
+                    showError('Silakan unggah file gambar (JPG, PNG, dll.)');
+                    return;
+                }
+                
+                // Tampilkan indikator pemrosesan
+                processing.style.display = 'block';
+                resultsSection.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                // Buat FormData untuk mengirim file
+                const formData = new FormData();
+                formData.append('image', file);
+                
+                // Kirim gambar ke server untuk diproses
+                fetch('/process', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Sembunyikan indikator pemrosesan
+                    processing.style.display = 'none';
+                    
+                    if (data.error) {
+                        showError(data.error);
+                    } else {
+                        // Tampilkan hasil
+                        showResults(data.plate_text, data.images);
+                    }
+                })
+                .catch(error => {
+                    processing.style.display = 'none';
+                    showError('Terjadi kesalahan: ' + error.message);
+                });
+            }
+            
+            // Fungsi untuk menampilkan error
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+            
+            // Fungsi untuk menampilkan hasil
+            function showResults(plateText, images) {
+                // Tampilkan teks plat nomor
+                plateResult.textContent = plateText;
+                
+                // Buat gambar untuk galeri
+                imageGallery.innerHTML = '';
+                
+                if (images && images.length > 0) {
+                    images.forEach(imageData => {
+                        const imageCard = document.createElement('div');
+                        imageCard.className = 'image-card';
+                        
+                        const img = document.createElement('img');
+                        img.src = 'data:image/jpeg;base64,' + imageData[0];
+                        img.alt = imageData[1];
+                        
+                        const title = document.createElement('div');
+                        title.className = 'card-title';
+                        title.textContent = imageData[1];
+                        
+                        imageCard.appendChild(img);
+                        imageCard.appendChild(title);
+                        imageGallery.appendChild(imageCard);
+                    });
+                }
+                
+                // Tampilkan bagian hasil
+                resultsSection.style.display = 'block';
+                
+                // Scroll ke hasil
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    </script>
+</body>
+</html>
